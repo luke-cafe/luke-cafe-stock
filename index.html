@@ -82,7 +82,7 @@ async function loadProfile(user){
  document.querySelectorAll('.area[data-area="Kitchen"]').forEach(b=>b.hidden=!canSee('Kitchen'));
  document.querySelectorAll('.area[data-area="Bar"]').forEach(b=>b.hidden=!canSee('Bar'));
 }
-async function refreshAuth(){const {data:{session}}=await db.auth.getSession();if(session){try{await loadProfile(session.user);appBackReady=true;armAppBack()}catch(e){await db.auth.signOut();showLogin(e.message)}}else showLogin('')}
+async function refreshAuth(){const {data:{session}}=await db.auth.getSession();if(session){try{await loadProfile(session.user);appBackReady=true;armAppBack()}catch(e){showLogin(e.message||'Profil gagal dimuat. Periksa koneksi lalu buka ulang halaman.')}}else showLogin('')}
 function showLogin(message){appPage='login';appBackReady=false;appBackArmed=false;profile=null;currentUser=null;area='';$('#userLabel').textContent='Belum masuk';$('#logoutBtn').hidden=true;$('#menuWrap').hidden=true;$('#loginView').hidden=false;$('#home').hidden=true;$('#workspace').hidden=true;msg('#loginMessage',message)}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#loginForm button');const name=$('#loginName').value.trim();const pin=$('#loginPin').value;btn.disabled=true;msg('#loginMessage','Memeriksa nama dan PIN...');try{if(!/^\d{4}$/.test(pin))throw new Error('PIN harus terdiri dari 4 angka.');const {data,error}=await db.functions.invoke('pin-login',{body:{name,pin}});if(error)throw error;if(!data?.email||!data?.token_hash)throw new Error('Layanan login PIN belum siap.');const {data:authData,error:authError}=await db.auth.verifyOtp({token_hash:data.token_hash,type:'magiclink'});if(authError)throw authError;await loadProfile(authData.user);appBackReady=true;armAppBack();$('#loginPin').value='';msg('#loginMessage','')}catch(err){msg('#loginMessage',err.message||'Nama atau PIN tidak sesuai.')}finally{btn.disabled=false}});
 async function logout(){await db.auth.signOut();$('#loginPin').value='';showLogin('')}
@@ -154,15 +154,16 @@ function armAppBack(){if(!appBackReady||!profile||appBackArmed)return;history.pu
 function closeExitDialog(){exitPending=false;$('#exitConfirm').hidden=true}
 function showExitDialog(){exitPending=true;$('#exitConfirm').hidden=false;$('#exitConfirm').style.display='flex'}
 $('#stayInApp').onclick=(e)=>{e.preventDefault();e.stopPropagation();closeExitDialog();armAppBack()};
-$('#leaveApp').onclick=(e)=>{e.preventDefault();e.stopPropagation();closeExitDialog();allowWebExit=true;appBackArmed=false;history.go(-2)};
+$('#leaveApp').onclick=(e)=>{e.preventDefault();e.stopPropagation();closeExitDialog();allowWebExit=true;appBackArmed=false;location.replace('about:blank')};
 window.addEventListener('popstate',()=>{
  if(!appBackReady||!profile||allowWebExit)return;
  appBackArmed=false;
+ // Pasang ulang pengaman riwayat segera agar Back tidak keluar dari situs.
+ armAppBack();
  if(appPage==='workspace'){
   if(tab!=='Status Stok'){tab='Status Stok';filter='Semua';render()}
   else home();
  }else if(appPage==='area'){showExitDialog()}
- armAppBack();
 });
 $('#loginForm').addEventListener('keydown',e=>{if(e.key==='Enter')return});
 refreshAuth();
