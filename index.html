@@ -154,7 +154,7 @@ function armAppBack(){if(!appBackReady||!profile||appBackArmed)return;history.pu
 function closeExitDialog(){exitPending=false;$('#exitConfirm').hidden=true}
 function showExitDialog(){exitPending=true;$('#exitConfirm').hidden=false;$('#exitConfirm').style.display='flex'}
 $('#stayInApp').onclick=(e)=>{e.preventDefault();e.stopPropagation();closeExitDialog();armAppBack()};
-$('#leaveApp').onclick=(e)=>{e.preventDefault();e.stopPropagation();closeExitDialog();allowWebExit=true;appBackArmed=false;history.back()};
+$('#leaveApp').onclick=(e)=>{e.preventDefault();e.stopPropagation();closeExitDialog();allowWebExit=true;appBackArmed=false;history.go(-2)};
 window.addEventListener('popstate',()=>{
  if(!appBackReady||!profile||allowWebExit)return;
  appBackArmed=false;
