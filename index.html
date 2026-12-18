@@ -150,7 +150,12 @@ async function safeEnter(a){try{await enter(a)}catch(e){alert(e.message||'Data g
 document.querySelectorAll('.area[data-area]').forEach(b=>b.addEventListener('click',()=>safeEnter(b.dataset.area)));
 // Back perangkat: halaman kerja -> Beranda -> Pilih Area -> konfirmasi keluar.
 let exitPending=false,allowWebExit=false,appBackReady=false,appBackArmed=false,appPage='login';
-function armAppBack(){if(!appBackReady||!profile||appBackArmed)return;history.pushState({lukeCafe:true},'',location.href);appBackArmed=true}
+function armAppBack(){if(!appBackReady||!profile||appBackArmed)return;
+ // Dua entri pengaman agar tombol Back Android tidak langsung melewati halaman aplikasi.
+ history.pushState({lukeCafe:true,guard:1},'',location.href);
+ history.pushState({lukeCafe:true,guard:2},'',location.href);
+ appBackArmed=true
+}
 function closeExitDialog(){exitPending=false;$('#exitConfirm').hidden=true}
 function showExitDialog(){exitPending=true;$('#exitConfirm').hidden=false;$('#exitConfirm').style.display='flex'}
 $('#stayInApp').onclick=(e)=>{e.preventDefault();e.stopPropagation();closeExitDialog();armAppBack()};
