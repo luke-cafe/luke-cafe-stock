@@ -18,7 +18,7 @@ button:hover{filter:brightness(1.2)}.center{text-align:center;padding:60px 0 30p
 .areas,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
 .area,.stat,.item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
 .area{text-align:left;min-height:160px}.area h2{font-size:30px;margin:10px 0 14px}.red{color:var(--red)}.muted{color:#fff}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0}.area-current{display:inline-flex;align-items:center;border:1px solid #7b2631;background:#35151b;color:#fff;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:bold;letter-spacing:1px;white-space:nowrap}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0}.area-current{display:none}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
 .stat{cursor:pointer}.stat strong{font-size:36px;display:block;margin:8px 0}
 .items{display:grid;gap:10px;margin-top:12px}.category-title{margin:22px 0 8px;color:var(--red);letter-spacing:1px}.item{display:flex;justify-content:space-between;align-items:center;padding:16px}
@@ -41,7 +41,7 @@ form{display:grid;gap:14px;max-width:500px}label{display:grid;gap:7px;color:#fff
 </section>
 <section id="home" hidden><div class="center"><div class="eyebrow">I N V E N T O R Y &nbsp; S Y S T E M</div><h2>Pilih Area</h2><p class="muted">Pilih area untuk melihat stok bahan baku.</p></div>
 <div class="areas"><button class="area" data-area="Kitchen" ><h2>KITCHEN</h2><p>Stok bahan dapur</p><span class="red">MASUK AREA →</span></button><button class="area" data-area="Bar" ><h2>BAR</h2><p>Stok bahan minuman</p><span class="red">MASUK AREA →</span></button></div></section>
-<section id="workspace" hidden><div class="topline"><div><div class="eyebrow">AREA TERPILIH</div><h2 id="areaTitle"></h2></div><span class="area-current" id="areaCurrent">AREA AKTIF</span></div>
+<section id="workspace" hidden><div class="topline"><div><div class="eyebrow">AREA TERPILIH</div><h2 id="areaTitle"></h2></div></div>
 <nav class="tabs" id="tabs"></nav><div id="content"></div></section>
 <div class="footer">LUKE CAFE • Stock Management System</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -78,7 +78,7 @@ $('#menuBtn').addEventListener('click',()=>$('#menuPanel').hidden=!$('#menuPanel
 document.addEventListener('click',e=>{if(!$('#menuWrap')?.contains(e.target))$('#menuPanel').hidden=true});
 function openProfile(){tab='Profil';$('#home').hidden=true;$('#workspace').hidden=false;$('#menuPanel').hidden=true;render()}
 db.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin('')});
-async function enter(a){if(!canSee(a))return;area=a;tab='Status Stok';filter='Semua';$('#home').hidden=true;$('#workspace').hidden=false;$('#areaTitle').textContent=a.toUpperCase();$('#areaCurrent').textContent=a.toUpperCase();await loadAreaData();render()}
+async function enter(a){if(!canSee(a))return;area=a;tab='Status Stok';filter='Semua';$('#home').hidden=true;$('#workspace').hidden=false;$('#areaTitle').textContent=a.toUpperCase();await loadAreaData();render()}
 function home(){$('#menuPanel').hidden=true;$('#home').hidden=false;$('#workspace').hidden=true;area=''}
 async function loadAreaData(){
  const d=dept(area);
