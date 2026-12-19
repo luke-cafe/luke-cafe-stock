@@ -137,7 +137,7 @@ async function loadAreaData(){
  history=(histRes.data||[]).filter(x=>x.department_snapshot===d).map(x=>({id:x.id,name:x.product_name_snapshot||'Barang',unit:x.unit_snapshot||'',type:x.transaction_type==='in'?'Stok Masuk':'Stok Keluar',qty:Number(x.quantity),before:Number(x.stock_before),after:Number(x.stock_after),notes:x.notes,created_at:x.created_at,user:x.performed_by_name||'Tidak diketahui',performed_by:x.performed_by,product_id:x.product_id})).filter(x=>profile.role==='admin'||x.performed_by===profile.id);
  defaults[area]=settingRes.data?.default_category_id||null;
 }
-function tabs(){let names=['Status Stok','Stok Masuk','Stok Keluar','Riwayat','Profil'];if(profile?.role==='admin')names.push('Pengaturan');$('#tabs').innerHTML=names.map(n=>`<button class="${tab===n?'primary':''}" onclick="tab='${n}';render()">${n==='Status Stok'?'Beranda':n}</button>`).join('')}
+function tabs(){let names=['Status Stok','Stok Masuk','Stok Keluar','Riwayat'];if(profile?.role==='admin')names.push('Pengaturan');$('#tabs').innerHTML=names.map(n=>`<button class="${tab===n?'primary':''}" onclick="tab='${n}';render()">${n==='Status Stok'?'Beranda':n}</button>`).join('')}
 function render(){tabs();let el=$('#content'),items=stock[area]||[];
  if(tab==='Status Stok'){
   let safe=items.filter(x=>x.qty>x.min),low=items.filter(x=>x.qty<=x.min),shown=filter==='Aman'?safe:filter==='Low'?low:items;
